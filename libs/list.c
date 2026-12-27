@@ -52,7 +52,7 @@ int append(QUEUE **q, void *data, float weight)
     LIST *newE = createElement(data,weight);
 
     if(!newE)
-        return NULL;
+        return -1;
 
     if(!(*q)->first && !(*q)->last)
     {

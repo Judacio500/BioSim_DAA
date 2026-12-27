@@ -4,7 +4,7 @@
 #include<stdbool.h>
 #include<string.h> 
 #include<math.h>
-#include<cfloat>
+#include<float.h>
 
 
 // Librerias Personales
@@ -163,7 +163,7 @@ int partition(PERSON **arr, int low, int high);
 int applySorting(CITY *c);
 
 // ALGORITMOS AUXILIARES
-int swap(PERSON **a, PERSON **b);
+int swapPerson(PERSON **a, PERSON **b);
 int copy(PERSON **src, PERSON **dest, int size);
 int criteria(PERSON *p1, PERSON *p2, int eval);
 int compare(void *person1, void *person2);
@@ -1062,13 +1062,13 @@ int partition(PERSON **arr, int low, int high)
 
         if(i <= j)
         {
-            swap(&arr[i], &arr[j]);
+            swapPerson(&arr[i], &arr[j]);
             i++;
             j--;
         }
     }
 
-    swap(&arr[i],&arr[high]);
+    swapPerson(&arr[i],&arr[high]);
     return i;
 }
 
@@ -1976,7 +1976,7 @@ int compareRisk(void *a, void *b) // AUXILIA -> HEAP_RIESGO
 }
 
 
-int swap(PERSON **a, PERSON **b) // AUXILIA -> QUICK SORT
+int swapPerson(PERSON **a, PERSON **b) // AUXILIA -> QUICK SORT
 {
     PERSON *temp = *a;
 
@@ -2013,7 +2013,7 @@ int criteria(PERSON *p1, PERSON *p2, int eval) // AUXILIA -> SORTING EN GENERAL
 int copy(PERSON **src, PERSON **dest, int size) // AUXILIA MERGE SORT Y QUICK SORT 
 {
     if(!src || !dest)
-        return NULL;
+        return -1;
 
     for(int i=0; i<size; i++)
         dest[i] = src[i]; // Apuntamos al mismo struct persona pero el arreglo es distinto

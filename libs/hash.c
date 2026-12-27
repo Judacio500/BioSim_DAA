@@ -35,8 +35,8 @@ EHASH *newElem(char *key, void *pair)
 
 int hashFunction(char *key, int maxSpace) // JDB2
 {
-    int hash = 5381;
-    char *c = key;
+    unsigned long hash = 5381;
+    const unsigned char *c = (const unsigned char *)key;
     while (*c != '\0')
     {
         hash = hash * 33 + *c;

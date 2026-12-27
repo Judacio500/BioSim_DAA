@@ -16,7 +16,7 @@ typedef struct heap
 }HEAP;
 
 HEAP *initHeap(int capacity, Comparator compare);
-int resizeHeap(HEAP **h);
+int resizeHeap(HEAP *h);
 int hPush(HEAP *h, void *data);
 void *hPop(HEAP *h);
 int swap(void **a, void **b);

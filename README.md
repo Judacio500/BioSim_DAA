@@ -1,80 +1,45 @@
-# 🗺️ Hoja de Ruta: BioSim
+# BioSim
 
-Plan de implementación para el Simulador Algorítmico de Epidemias.
+An algorithmic epidemic simulator written in C. The program models a population as a graph of contacts across 19 cities, advances infections in discrete days, and exposes algorithms for analyzing the simulated population.
 
-## 1. Inicialización y Análisis de Datos (Los 3 Sorts)
-**Explicación:**
-El objetivo es cargar la "BD" desde un archivo de texto, instanciar las estructuras y demostrar 4 algoritmos de ordenamiento de complejidad $O(n \log n)$.
-* **Estrategia:** No insertar directo al grafo. Leer archivo -> Llenar array `population` en Metadata -> Ejecutar Sorts sobre el array -> Poblar el grafo `city->people`.
+This is an academic data-structures and algorithms project, not a validated epidemiological model.
 
-**Checklist:**
-- [x] `Constructores de estructuras`: PERSONA, CIUDAD, LOG DE CONTAGIOS Y METADATA
-- [x] `int loadData()`: Carga todos los datos de Ciudades/Personas/Cepas.
-- [x] `int loadViruses()`: Carga las 50 cepas del archivo de datos.
-- [x] `PERSON **mergeSort(PERSON **arr, int low, int high)`: Algoritmo 1 .
-- [x] `PERSON **quickSort(PERSON **arr, int low, int high)`: Algoritmo 2 .
-- [x] `PERSON **heapSort(PERSON **arr, int n)`: Algoritmo 3 (Usando librería `heap.h`).
-- [x] `int interCityConections()`: Inserta nodos y aristas en el grafo entre ciudades.
+## Build
 
-## 2. Detección de Brotes
-**Explicación:**
-Identificar clusters de infección activa sin recorrer todo el grafo ineficientemente.
-* **Estrategia:** Iterar únicamente la `infectedList` de la metadata para iniciar búsquedas locales (BFS) limitadas por profundidad o zona.
+Requires a C compiler and Make. From the repository root:
 
-**Checklist:**
-- [x] `int detectOutbreak(GRAPH *peopleGraph)`: Itera infectados y retorna el tamaño del cluster conectado.
-- [x] `int bfsCluster(GRAPH *g, PERSON *start, HASH *visited)`: Funcion auxiliar de BFS para escanear las adyacencias.
+```sh
+make
+./biosim
+```
 
-## 3. Propagación Temporal (Simulación)
-**Explicación:**
-Avanzar el tiempo $t \to t+1$, gestionando nuevos contagios y recuperaciones.
-* **Estrategia:** Iterar solo `infectedList`.
-    * **Cura:** Si `daysInfected >= recovery` -> `RECUPERADO`.
-    * **Contagio:** Probabilístico sobre vecinos. Si contagia -> Crear `CONTAGION`, encolar en `Queue` y añadir vecino a infectados.
+On Windows, use GCC and Make from an MSYS2 MinGW terminal. Run the executable from the repository root so it can find `Ciudades/*.txt` and `viruses.dat`.
 
-**Checklist:**
-- [x] `void simulationCallback(void *data, void *param)`: Callback para el recorrido DFS, permite calcular todo lo relevante en el mapa
-- [x] `int stepSimulation(int day)`: Gestor del dia simulado para calculos
+The console menu is in Spanish. Select 1 to advance one simulated day, 2 for analysis, 3 to choose a city or sort criterion, and 4 to exit.
 
-## 4. Minimización del Riesgo Total
-**Explicación:**
-Aislar nodos claves (Cuarentena) usando un enfoque Greedy.
-* **Estrategia:** Calcular riesgo individual y usar un **MaxHeap** temporal para seleccionar los nodos más peligrosos según el presupuesto.
+```sh
+make smoke
+```
 
-**Checklist:**
-- [x] `int releaseRecovered(CITY *c)`: Criterio de orden en la cuarentena segun la recuperacion.
-- [x] `int applySmartQuarantine(CITY *c, int budget)`: Mantener en cuarentena a las personas de mayor riesgo global.
+The smoke test starts the program using the included city and virus fixtures, advances one day and exits. Simulation outcomes are randomized.
 
-## 5. Identificación de Rutas Críticas (Dijkstra)
-**Explicación:**
-Encontrar el camino de mayor probabilidad de infección entre dos personas.
-* **Estrategia:** Dijkstra modificado. El peso de la arista se transforma a $Costo = -\log(Probabilidad)$ para maximizar la probabilidad acumulada.
+## Algorithms
 
-**Checklist:**
-- [x] `LIST *findCriticalPath(NODE *start, NODE *target)`: Implementación de Dijkstra usando `D_STATE` y `heap.h`.
+- Graphs and hash tables represent cities, individuals and their contacts.
+- Heap sort, quicksort and merge sort provide alternate ordering of the same population by selected criteria.
+- Breadth-first search identifies connected infection clusters.
+- Dijkstra's algorithm explores a risk-weighted path between individuals.
+- A priority heap ranks candidates for simulated quarantine; recovery can release individuals.
+- The interactive reports expose health-state and strain information.
 
-## 6. Rutas Óptimas de Contención (Prim)
-**Explicación:**
-Generar una red mínima para conectar o vacunar focos de infección.
-* **Estrategia:** Algoritmo de Prim (MST) donde el costo es la conexión directa o efectividad de la arista.
+## Source
 
-**Checklist:**
-- [ ] `GRAPH *generateVaccinationPlan(GRAPH *people)`: Construcción del árbol de expansión mínima.
+| Path | Contents |
+| --- | --- |
+| [main.c](main.c) | Integrated simulation and console application |
+| [libs/](libs/) | Graph, hash table, heap and list implementations |
+| [funciones/](funciones/) | Development fragments organized by algorithm |
+| [Ciudades/](Ciudades/) | Example population inputs |
+| `viruses.dat` | Binary strain fixture used by the simulator |
 
-## 7. Clustering de Cepas
-**Explicación:**
-Agrupar variantes del virus por similitud (nombre).
-* **Estrategia:** Uso de **Hash Table** con encadenamiento. La clave es `virus->name`.
-
-**Checklist:**
-- [ ] `void clusterViruses(LIST *allViruses)`: Agrupamiento y reporte de colisiones en la tabla Hash.
-
-## 8. Almacenamiento y Consulta (La "BD")
-**Explicación:**
-Demostrar acceso eficiente $O(1)$ a datos e historial.
-* **Estrategia:** Uso anidado de Hashes (`Ciudad` -> `Persona`) y acceso directo a la `Queue` de historial.
-
-**Checklist:**
-- [x] `int printTable(PERSON **arr, int n, char *title)`: Ordena los datos.
-- [x] `int reportPerson(char *cityName, char *personName)`: busca los datos de la personas especificas.
-- [x] `int reportCity(char *cityName)`: busca los habitantes de la ciudad.
+The build uses the integrated `main.c` and the libraries. The files under `funciones/` are earlier implementation fragments, not separate compilation units.
